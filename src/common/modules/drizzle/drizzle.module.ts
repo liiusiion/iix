@@ -1,28 +1,33 @@
-import { Global, Logger, Module } from '@nestjs/common';
+import { Global, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../../../db/schema/index.js';
 import { dbConfig } from '../../../configs/db.config.js';
 import { injectionToken } from '../../helpers/injection-token.helper.js';
+import { InjectDb } from '../../decorators/inject-db.decorator.js';
 import { defineRelationsPart, sql } from 'drizzle-orm';
 import { bookingsRelations } from '../../../db/schema/index.js';
 
-export const db = drizzle({
-  connection: {
-    connectionString: dbConfig.DB_URL,
-  },
-  logger: true,
-  relations: { ...defineRelationsPart(schema), ...bookingsRelations },
-});
-
 const logger = new Logger('Drizzle');
 
-// When Postgres closes an idle connection (restart, idle timeout), the pool emits 'error', and
-// with no listener Node exits. The pool replaces the connection on the next query by itself.
-db.$client.on('error', (error) => {
-  logger.error(`Idle database connection failed: ${error.message}`);
-});
+/** One pool per app: the shutdown hook ends it, and an ended pool can't be reused */
+export const createDb = () => {
+  const db = drizzle({
+    connection: {
+      connectionString: dbConfig.DB_URL,
+    },
+    logger: true,
+    relations: { ...defineRelationsPart(schema), ...bookingsRelations },
+  });
 
-export type DrizzleDb = typeof db;
+  // Without a listener, Node exits when Postgres closes an idle connection
+  db.$client.on('error', (error) => {
+    logger.error(`Idle database connection failed: ${error.message}`);
+  });
+
+  return db;
+};
+
+export type DrizzleDb = ReturnType<typeof createDb>;
 
 @Global()
 @Module({
@@ -30,6 +35,7 @@ export type DrizzleDb = typeof db;
     {
       provide: injectionToken.drizzle,
       useFactory: async (): Promise<DrizzleDb> => {
+        const db = createDb();
         await db.execute(sql`select 'Drizzle ORM connected successfully!'`);
         return db;
       },
@@ -37,4 +43,11 @@ export type DrizzleDb = typeof db;
   ],
   exports: [injectionToken.drizzle],
 })
-export class DrizzleModule {}
+export class DrizzleModule implements OnApplicationShutdown {
+  constructor(@InjectDb() private readonly db: DrizzleDb) {}
+
+  /** Runs after the HTTP server is closed, so no request uses the pool */
+  async onApplicationShutdown() {
+    await this.db.$client.end();
+  }
+}
