@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Logger, Module } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../../../db/schema/index.js';
 import { dbConfig } from '../../../configs/db.config.js';
@@ -12,6 +12,14 @@ export const db = drizzle({
   },
   logger: true,
   relations: { ...defineRelationsPart(schema), ...bookingsRelations },
+});
+
+const logger = new Logger('Drizzle');
+
+// When Postgres closes an idle connection (restart, idle timeout), the pool emits 'error', and
+// with no listener Node exits. The pool replaces the connection on the next query by itself.
+db.$client.on('error', (error) => {
+  logger.error(`Idle database connection failed: ${error.message}`);
 });
 
 export type DrizzleDb = typeof db;
