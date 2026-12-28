@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+
+# Dependencies that want to run an install script must be listed here
+allowBuilds:
+  '@scarf/scarf': false # only sends usage statistics
