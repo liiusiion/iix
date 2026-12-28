@@ -27,12 +27,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:sync": "pnpm db:generate && pnpm db:migrate",
     "db:studio": "drizzle-kit studio",
-    "auth:generate": "auth generate --config src/auth/auth.cli.ts --output .better-auth/auth-schema.ts --yes",
-    "add:decorator:common": "node scripts/scaffold.ts decorator",
-    "add:repository": "node scripts/scaffold.ts repository",
-    "add:service": "node scripts/scaffold.ts service",
-    "add:client": "node scripts/scaffold.ts client",
-    "add:controller": "node scripts/scaffold.ts controller"
+    "auth:generate": "auth generate --config src/auth/auth.cli.ts --output .better-auth/auth-schema.ts --yes"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.14",

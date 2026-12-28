@@ -12,7 +12,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "oxlint --fix apps",
-    "format": "prettier --write \"apps/*/{src,test,scripts}/**/*.ts\"",
+    "format": "prettier --write \"apps/*/{src,test}/**/*.ts\"",
     "test": "pnpm -r test",
     "test:e2e": "pnpm -r test:e2e"
   },

@@ -12,7 +12,6 @@ Run in `apps/api`, or from the root with `pnpm --filter api <script>`. Lint and 
 - `pnpm auth:generate` writes the schema Better Auth expects to `.better-auth/auth-schema.ts` (reference only, see below)
 - `pnpm typecheck` runs `tsc --noEmit`
 - `pnpm test` runs unit tests (`src/**/*.spec.ts`), `pnpm test:e2e` runs `test/**/*.e2e-spec.ts` against the DB from `.env` (Vitest)
-- `pnpm add:service <name>` (also `add:repository`, `add:controller`, `add:client`, `add:decorator:common`) scaffolds files in the right place
 
 Do not use `pnpm db:push`: drizzle-kit doesn't know about the custom SQL constraints (see Database) and would try to drop them.
 
